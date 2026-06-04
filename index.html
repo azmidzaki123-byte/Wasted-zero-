@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Zero Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ecoGreen: '#4CAF50',
+                        ecoLightBlue: '#81D4FA',
+                        ecoDarkGreen: '#2E7D32',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center font-sans antialiased">
+
+    <div class="w-full max-w-md h-[840px] bg-slate-50 rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col border-8 border-slate-800">
+        
+        <div id="splash-screen" class="absolute inset-0 bg-gradient-to-tr from-ecoGreen to-ecoLightBlue z-50 flex flex-col items-center justify-center transition-opacity duration-700">
+            <div class="text-center text-white animate-bounce">
+                <i class="fa-solid fa-leaf text-7xl drop-shadow-md"></i>
+                <h1 class="text-3xl font-bold mt-4 tracking-wide">Waste Zero</h1>
+                <p class="text-sm font-light opacity-90 mt-1">Small Actions, Big Impact</p>
+            </div>
+        </div>
+
+        <div id="auth-screen" class="absolute inset-0 bg-gradient-to-b from-green-50 to-emerald-100 z-40 hidden flex items-center justify-center p-6">
+            <div class="w-full glassmorphism p-6 rounded-3xl shadow-xl">
+                <div class="text-center mb-6">
+                    <i class="fa-solid fa-seedling text-4xl text-ecoDarkGreen"></i>
+                    <h2 id="auth-title" class="text-2xl font-bold text-slate-800 mt-2">Selamat Datang!</h2>
+                    <p id="auth-subtitle" class="text-xs text-slate-500">Masuk untuk melanjutkan aksi penyelamatan bumi</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div id="reg-name-container" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                        <input type="text" id="auth-name" class="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-slate-200 text-sm focus:outline-none focus:border-ecoGreen" placeholder="Eco Warrior">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Sekolah / Pribadi</label>
+                        <input type="email" id="auth-email" class="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-slate-200 text-sm focus:outline-none focus:border-ecoGreen" placeholder="nama@sekolah.sch.id">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input type="password" id="auth-password" class="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-slate-200 text-sm focus:outline-none focus:border-ecoGreen" placeholder="••••••••">
+                    </div>
+                    <button onclick="handleAuthSubmit()" class="w-full bg-ecoGreen text-white font-semibold py-3 rounded-xl shadow-md shadow-green-200 hover:bg-ecoDarkGreen transition-all mt-2 text-sm">
+                        <span id="auth-btn-text">Masuk Sekarang</span>
+                    </button>
+                    <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="w-full text-center text-xs text-ecoDarkGreen font-medium hover:underline mt-2">
+                        Belum punya akun? Daftar Sini
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="main-app" class="flex-1 flex flex-col h-full hidden pb-20 overflow-y-auto hide-scrollbar">
+            
+            <div class="glassmorphism sticky top-0 px-6 py-4 flex items-center justify-between z-30 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 bg-gradient-to-tr from-ecoGreen to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        W
+                    </div>
+                    <div>
+                        <h4 id="header-user-name" class="text-sm font-bold text-slate-800">Eco Warrior</h4>
+                        <p class="text-[10px] text-ecoGreen font-medium"><i class="fa-solid fa-shield-halved mr-1"></i>Siswa Lestari</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="bg-emerald-50 text-ecoDarkGreen text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> <span id="header-xp">0</span> XP
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-home" class="p-5 space-y-5 app-screen">
+                <div class="bg-gradient-to-r from-ecoGreen to-emerald-600 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full uppercase font-bold tracking-wider">Misi Hari Ini</span>
+                        <h3 class="text-xl font-bold mt-2">Jaga Bumi dari Sekolah!</h3>
+                        <p class="text-xs opacity-90 mt-1 font-light">Setiap tindakan kecilmu menghindarkan penumpukan sampah plastik di lautan kita.</p>
+                    </div>
+                    <i class="fa-solid fa-globe text-9xl absolute -right-4 -bottom-4 opacity-15"></i>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 flex gap-3 items-start">
+                    <i class="fa-solid fa-quote-left text-2xl text-ecoLightBlue"></i>
+                    <p class="text-xs text-slate-700 italic leading-relaxed">"Bumi menyediakan material yang cukup untuk memenuhi kebutuhan dasar setiap manusia, namun tidak untuk keserakahan manusia." - Mahatma Gandhi</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Level Leveling</span>
+                        <div class="mt-2">
+                            <h2 id="stats-level" class="text-3xl font-black text-ecoGreen">1</h2>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Fase Pemula Hijau</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Misi Selesai</span>
+                        <div class="mt-2">
+                            <h2 id="stats-missions" class="text-3xl font-black text-slate-800">0</h2>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Aksi Berkelanjutan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-sm font-bold text-slate-800">Estimasi Reduksi Sampah</h4>
+                        <i class="fa-solid fa-chart-pie text-ecoGreen"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Massa Sampah Padat</span>
+                            <span id="stats-waste" class="font-bold text-slate-700">0.0 Kg</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Botol Plastik Terselamatkan</span>
+                            <span id="stats-plastic" class="font-bold text-slate-700">0 Pcs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-challenge" class="p-5 space-y-4 app-screen hidden">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Tantangan Harian Misi</h3>
+                    <p class="text-xs text-slate-500">Selesaikan aksi nyata di bawah ini untuk mengklaim poin XP.</p>
+                </div>
+                
+                <div class="space-y-3" id="challenge-list-container">
+                    </div>
+            </div>
+
+            <div id="screen-education" class="p-5 space-y-4 app-screen hidden">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="education-search" oninput="filterArticles()" class="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl text-sm border border-slate-200 focus:outline-none focus:border-ecoGreen" placeholder="Cari panduan zero waste...">
+                </div>
+
+                <div class="space-y-3" id="article-list-container">
+                    </div>
+            </div>
+
+            <div id="screen-leaderboard" class="p-5 space-y-4 app-screen hidden">
+                <div class="text-center mb-2">
+                    <h3 class="text-lg font-bold text-slate-800">Pahlawan Lingkungan Sekolah</h3>
+                    <p class="text-xs text-slate-500">Peringkat global berdasarkan total perolehan XP aksi</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 items-end pt-6 pb-2 text-center">
+                    <div class="bg-white p-3 rounded-t-2xl shadow-sm border border-slate-100 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 mb-1">2</div>
+                        <span class="text-xs font-bold text-slate-700 block truncate w-full">Rian O.</span>
+                        <span class="text-[10px] text-ecoGreen font-bold">240 XP</span>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-t-3xl shadow-md border-x border-t border-yellow-200 flex flex-col items-center transform -translate-y-2">
+                        <i class="fa-solid fa-crown text-amber-500 text-lg mb-1 animate-bounce"></i>
+                        <span class="text-xs font-bold text-slate-800 block truncate w-full">Siti Aminah</span>
+                        <span class="text-[10px] text-ecoGreen font-bold">380 XP</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-t-2xl shadow-sm border border-slate-100 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center font-bold text-orange-700 mb-1">3</div>
+                        <span class="text-xs font-bold text-slate-700 block truncate w-full">Dedi K.</span>
+                        <span class="text-[10px] text-ecoGreen font-bold">190 XP</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2" id="leaderboard-list-container">
+                    </div>
+            </div>
+
+            <div id="screen-profile" class="p-5 space-y-5 app-screen hidden">
+                <div class="flex flex-col items-center text-center bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                    <div class="w-20 h-20 bg-gradient-to-tr from-ecoLightBlue to-ecoGreen rounded-full flex items-center justify-center text-white text-3xl font-black shadow-inner">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <h3 id="profile-name" class="text-lg font-bold text-slate-800 mt-3">Eco Warrior</h3>
+                    <p id="profile-email" class="text-xs text-slate-400">warrior@sekolah.sch.id</p>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <span class="text-[10px] bg-green-50 text-ecoDarkGreen border border-green-200 px-3 py-1 rounded-full font-bold">Kategori: Siswa</span>
+                        <span class="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full font-bold">ZWC Team</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Koleksi Lencana</h4>
+                    <div class="grid grid-cols-3 gap-3 text-center" id="badge-collection-container">
+                        </div>
+                </div>
+
+                <button onclick="logout()" class="w-full bg-rose-50 text-rose-600 font-bold py-3.5 rounded-2xl border border-rose-100 hover:bg-rose-100 transition-all text-xs text-center block">
+                    <i class="fa-solid fa-right-from-bracket mr-2"></i>Keluar dari Akun
+                </button>
+            </div>
+
+            <div id="screen-impact" class="p-5 space-y-4 app-screen hidden">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-600 shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                    <h3 class="text-lg font-bold text-slate-800">Laporan Emisi & Karbon</h3>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-5 text-white shadow-md">
+                    <span class="text-xs text-slate-400 block">Total Reduksi Jejak CO₂ Anda</span>
+                    <h2 id="impact-co2-text" class="text-3xl font-black text-ecoLightBlue mt-1">0.00 kg CO₂e</h2>
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">Dihitung otomatis berasaskan konversi reduksi material plastik dan kompos padat berkelanjutan.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-700 mb-3">Grafik Progress Mingguan (Kg)</h4>
+                    <div class="h-44">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-0 left-0 right-0 h-20 glassmorphism border-t border-slate-100 flex items-center justify-around px-2 z-40">
+                <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-ecoGreen transition-all flex-1">
+                    <div class="px-4 py-1 rounded-full bg-green-100 text-ecoGreen" id="nav-pill-home"><i class="fa-solid fa-house text-lg"></i></div>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+                <button onclick="switchTab('challenge')" id="nav-challenge" class="flex flex-col items-center gap-1 text-slate-400 transition-all flex-1">
+                    <div class="px-4 py-1 rounded-full transparent" id="nav-pill-challenge"><i class="fa-solid fa-list-check text-lg"></i></div>
+                    <span class="text-[10px] font-medium">Misi</span>
+                </button>
+                <button onclick="switchTab('education')" id="nav-education" class="flex flex-col items-center gap-1 text-slate-400 transition-all flex-1">
+                    <div class="px-4 py-1 rounded-full transparent" id="nav-pill-education"><i class="fa-solid fa-book-open text-lg"></i></div>
+                    <span class="text-[10px] font-medium">Edukasi</span>
+                </button>
+                <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="flex flex-col items-center gap-1 text-slate-400 transition-all flex-1">
+                    <div class="px-4 py-1 rounded-full transparent" id="nav-pill-leaderboard"><i class="fa-solid fa-trophy text-lg"></i></div>
+                    <span class="text-[10px] font-medium">Peringkat</span>
+                </button>
+                <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-400 transition-all flex-1">
+                    <div class="px-4 py-1 rounded-full transparent" id="nav-pill-profile"><i class="fa-solid fa-user text-lg"></i></div>
+                    <span class="text-[10px] font-medium">Profil</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // DATA MODEL MOCK SIMULASI STATE APP
+        const appState = {
+            user: {
+                name: "Eco Warrior",
+                email: "warrior@sekolah.sch.id",
+                level: 1,
+                xp: 0,
+                missionsCompleted: 0,
+                wasteReduced: 0.0,
+                plasticSaved: 0
+            },
+            challenges: [
+                { id: 1, title: "Bawa Botol Minum Sendiri", desc: "Gunakan tumbler isi ulang ke sekolah.", xp: 10, cat: "Plastic", diff: "Mudah", completed: false },
+                { id: 2, title: "Pilah Sampah Organik", desc: "Pisahkan sampah basah dapur ke wadah komposter.", xp: 20, cat: "Recycling", diff: "Sedang", completed: false },
+                { id: 3, title: "Tolak Sedotan Plastik", desc: "Katakan tidak pada single-use straw saat jajan.", xp: 10, cat: "Plastic", diff: "Mudah", completed: false },
+                { id: 4, title: "Gunakan Kertas Dua Sisi", desc: "Gunakan kertas bekas untuk coretan tugas sekolah.", xp: 20, cat: "Sustainability", diff: "Sedang", completed: false },
+                { id: 5, title: "Kampanye Zero Waste Mandiri", desc: "Edukasi 3 teman kelas mengenai bahaya mikroplastik.", xp: 50, cat: "School", diff: "Sulit", completed: false }
+            ],
+            articles: [
+                { id: 1, title: "Mengenal Prinsip Gaya Hidup Zero Waste", content: "Gaya hidup zero waste berfokus pada 5R: Refuse, Reduce, Reuse, Recycle, dan Rot. Mengurangi konsumsi barang sekali pakai adalah pondasi utama menekan volume TPA.", cat: "Dasar", bookmarked: false },
+                { id: 2, title: "Cara Tepat Memulai Kompos Rumah Tangga", content: "Sampah organik sisa sayuran dan buah dapat diubah menjadi pupuk kaya nutrisi melalui proses dekomposisi sederhana menggunakan wadah kedap udara.", cat: "Kompos", bookmarked: false },
+                { id: 3, title: "Bahaya Mikroplastik di Ekosistem Sekolah", content: "Botol air kemasan plastik murni sekali pakai yang terkena panas terik berisiko melepas partikel senyawa kimia berbahaya bagi sistem pencernaan.", cat: "Bahaya", bookmarked: false }
+            ],
+            leaderboard: [
+                { rank: 4, name: "Budi Santoso", level: 2, xp: 150 },
+                { rank: 5, name: "Lestari Putri", level: 1, xp: 120 },
+                { rank: 6, name: "Ahmad Faisal", level: 1, xp: 95 }
+            ],
+            isRegisterMode: false,
+            chartInstance: null
+        };
+
+        // RUN SCRIPT KETIKA WINDOW SIAP
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('opacity-0');
+                setTimeout(() => {
+                    document.getElementById('splash-screen').classList.add('hidden');
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                }, 700);
+            }, 2000);
+
+            renderChallenges();
+            renderArticles();
+            renderLeaderboard();
+            updateUI();
+            initChart();
+        };
+
+        // AUTHENTICATION LOGIC TOGGLE
+        function toggleAuthMode() {
+            appState.isRegisterMode = !appState.isRegisterMode;
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+            const nameContainer = document.getElementById('reg-name-container');
+            const btnText = document.getElementById('auth-btn-text');
+            const toggleBtn = document.getElementById('auth-toggle-btn');
+
+            if(appState.isRegisterMode) {
+                title.innerText = "Daftar Akun Baru";
+                subtitle.innerText = "Mari bergabung bersama ribuan siswa penjaga bumi";
+                nameContainer.classList.remove('hidden');
+                btnText.innerText = "Buat Akun";
+                toggleBtn.innerText = "Sudah punya akun? Masuk di sini";
+            } else {
+                title.innerText = "Selamat Datang!";
+                subtitle.innerText = "Masuk untuk melanjutkan aksi penyelamatan bumi";
+                nameContainer.classList.add('hidden');
+                btnText.innerText = "Masuk Sekarang";
+                toggleBtn.innerText = "Belum punya akun? Daftar Sini";
+            }
+        }
+
+        function handleAuthSubmit() {
+            const emailInput = document.getElementById('auth-email').value;
+            const nameInput = document.getElementById('auth-name').value;
+
+            if(!emailInput) {
+                alert("Harap masukkan email valid!");
+                return;
+            }
+
+            if(appState.isRegisterMode && nameInput) {
+                appState.user.name = nameInput;
+            }
+            appState.user.email = emailInput;
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            updateUI();
+        }
+
+        // NAVIGATION SYSTEM SWITCH TAB
+        function switchTab(screenId) {
+            const screens = document.querySelectorAll('.app-screen');
+            screens.forEach(s => s.classList.add('hidden'));
+            
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+
+            // RESET NAV BUTTON STYLING (MATERIAL 3 EFFECT)
+            const navButtons = ['home', 'challenge', 'education', 'leaderboard', 'profile'];
+            navButtons.forEach(btn => {
+                const element = document.getElementById(`nav-${btn}`);
+                const pill = document.getElementById(`nav-pill-${btn}`);
+                if(btn === screenId || (screenId === 'impact' && btn === 'home')) {
+                    element.classList.add('text-ecoGreen');
+                    element.classList.remove('text-slate-400');
+                    pill.classList.add('bg-green-100', 'text-ecoGreen');
+                } else {
+                    element.classList.remove('text-ecoGreen');
+                    element.classList.add('text-slate-400');
+                    pill.className = "px-4 py-1 rounded-full transparent";
+                }
+            });
+        }
+
+        // UPDATE ELEMENT UI YANG TERIKAT STATE
+        function updateUI() {
+            document.getElementById('header-user-name').innerText = appState.user.name;
+            document.getElementById('profile-name').innerText = appState.user.name;
+            document.getElementById('profile-email').innerText = appState.user.email;
+            
+            document.getElementById('header-xp').innerText = appState.user.xp;
+            document.getElementById('stats-level').innerText = appState.user.level;
+            document.getElementById('stats-missions').innerText = appState.user.missionsCompleted;
+            document.getElementById('stats-waste').innerText = appState.user.wasteReduced.toFixed(1) + " Kg";
+            document.getElementById('stats-plastic').innerText = appState.user.plasticSaved + " Pcs";
+
+            // Hitung Estimasi Konversi Karbon Terpangkas: 1kg sampah = 1.5kg CO2
+            const co2Saved = appState.user.wasteReduced * 1.5;
+            document.getElementById('impact-co2-text').innerText = co2Saved.toFixed(2) + " kg CO₂e";
+
+            renderBadges();
+        }
+
+        // RENDER CHALLENGE LIST VIA DOM
+        function renderChallenges() {
+            const container = document.getElementById('challenge-list-container');
+            container.innerHTML = "";
+
+            appState.challenges.forEach(ch => {
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border transition-all flex items-center justify-between ${ch.completed ? 'bg-green-50 border-green-200' : 'bg-white border-slate-100 shadow-sm'}`;
+                
+                card.innerHTML = `
+                    <div class="flex-1 pr-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[9px] bg-sky-100 text-sky-800 font-bold px-2 py-0.5 rounded">${ch.diff}</span>
+                            <span class="text-xs font-bold text-ecoGreen">+${ch.xp} XP</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800 ${ch.completed ? 'line-through text-slate-400' : ''}">${ch.title}</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${ch.desc}</p>
+                    </div>
+                    <div>
+                        <input type="checkbox" ${ch.completed ? 'checked disabled' : ''} onchange="completeChallenge(${ch.id})" class="w-5 h-5 rounded text-ecoGreen focus:ring-ecoGreen border-slate-300 accent-ecoGreen cursor-pointer">
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // LOGIKA PENYELESAIAN TANTANGAN
+        function completeChallenge(id) {
+            const target = appState.challenges.find(c => c.id === id);
+            if(target && !target.completed) {
+                target.completed = true;
+                appState.user.xp += target.xp;
+                appState.user.missionsCompleted += 1;
+                appState.user.wasteReduced += 0.5; // Estimasi konstanta penambahan 0.5kg/misi
+                if(target.cat === "Plastic") appState.user.plasticSaved += 3;
+
+                // FORMULA GAMIFIKASI LEVELING: LEVEL = FLOOR(TOTAL XP / 100) + 1
+                appState.user.level = Math.floor(appState.user.xp / 100) + 1;
+
+                // Animasi Selebrasi Keberhasilan (Confetti Effect)
+                confetti({
+                    particleCount: 100,
+                    spread: 60,
+                    origin: { y: 0.8 }
+                });
+
+                updateUI();
+                renderChallenges();
+                updateChartData(0.5);
+            }
+        }
+
+        // RENDER MATERIAL EDUKASI ARTIKEL
+        function renderArticles(filterText = "") {
+            const container = document.getElementById('article-list-container');
+            container.innerHTML = "";
+
+            const filtered = appState.articles.filter(a => a.title.toLowerCase().includes(filterText.toLowerCase()));
+
+            if(filtered.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Materi edukasi tidak ditemukan.</p>`;
+                return;
+            }
+
+            filtered.forEach(art => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2 relative";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] bg-emerald-50 text-ecoDarkGreen border border-emerald-100 font-bold px-2.5 py-0.5 rounded-full">${art.cat}</span>
+                        <button onclick="toggleBookmark(${art.id})" class="text-slate-400 hover:text-amber-500">
+                            <i class="${art.bookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark text-sm text-amber-500"></i>
+                        </button>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-800">${art.title}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${art.content}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterArticles() {
+            const val = document.getElementById('education-search').value;
+            renderArticles(val);
+        }
+
+        function toggleBookmark(id) {
+            const art = appState.articles.find(a => a.id === id);
+            if(art) {
+                art.bookmarked = !art.bookmarked;
+                renderArticles(document.getElementById('education-search').value);
+            }
+        }
+
+        // RENDER SINKRONISASI LEADERBOARD LIST
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard-list-container');
+            container.innerHTML = "";
+
+            appState.leaderboard.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "bg-white p-3.5 rounded-xl border border-slate-100 flex items-center justify-between text-xs";
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-slate-400 w-5">#${item.rank}</span>
+                        <div>
+                            <h5 class="font-bold text-slate-700">${item.name}</h5>
+                            <span class="text-[10px] text-slate-400">Level ${item.level}</span>
+                        </div>
+                    </div>
+                    <span class="font-bold text-slate-600">${item.xp} XP</span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // RENDER BADGE DINAMIS BERDASARKAN PROGRESS XP USER
+        function renderBadges() {
+            const container = document.getElementById('badge-collection-container');
+            container.innerHTML = "";
+
+            const badgeRules = [
+                { name: "Eco Starter", icon: "fa-seedling", reqXp: 0, color: "text-green-500 bg-green-50" },
+                { name: "Green Warrior", icon: "fa-shield-halved", reqXp: 30, color: "text-sky-500 bg-sky-50" },
+                { name: "Planet Protector", icon: "fa-earth-asia", reqXp: 80, color: "text-indigo-500 bg-indigo-50" }
+            ];
+
+            badgeRules.forEach(badge => {
+                const isUnlocked = appState.user.xp >= badge.reqXp;
+                const box = document.createElement('div');
+                box.className = `p-3 rounded-xl border flex flex-col items-center justify-center ${isUnlocked ? badge.color + ' border-transparent' : 'bg-slate-100 border-slate-200 opacity-40'}`;
+                box.innerHTML = `
+                    <i class="fa-solid ${badge.icon} text-2xl mb-1"></i>
+                    <span class="text-[9px] font-bold block truncate w-full">${badge.name}</span>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        // INITIALIZATION CHART.JS
+        function initChart() {
+            const ctx = document.getElementById('weeklyChart').getContext('2d');
+            appState.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Aha'],
+                    datasets: [{
+                        label: 'Sampah Terreduksi (Kg)',
+                        data: [0.2, 0.5, 0.1, 0.4, 0.0, 0.0, 0.0],
+                        backgroundColor: '#81D4FA',
+                        borderColor: '#4CAF50',
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function updateChartData(val) {
+            // Menambahkan data simulasi ke hari aktif berjalan (Kamis)
+            if(appState.chartInstance) {
+                appState.chartInstance.data.datasets[0].data[3] += val;
+                appState.chartInstance.update();
+            }
+        }
+
+        function logout() {
+            alert("Sesi simulasi ditutup. Mengembalikan ke Halaman Autentikasi.");
+            appState.user.xp = 0;
+            appState.user.missionsCompleted = 0;
+            appState.user.wasteReduced = 0;
+            appState.user.plasticSaved = 0;
+            appState.user.level = 1;
+            appState.challenges.forEach(c => c.completed = false);
+            
+            document.getElementById('auth-email').value = "";
+            document.getElementById('auth-name').value = "";
+            
+            renderChallenges();
+            updateUI();
+            switchTab('home');
+            
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
